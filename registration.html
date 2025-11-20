@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registration Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="card hero">
+      <h1>Registration Details</h1>
+      <p>Here are your saved registration details.</p>
+    </div>
+
+    <div class="card">
+      <h3>Your Information</h3>
+
+      <p class="small"><strong>Email:</strong> <span id="emailDisplay"></span></p>
+
+      <hr style="margin:20px 0;">
+
+      <button class="button" onclick="location.href='courses.html'">
+        Go to Courses
+      </button>
+
+      <button class="button secondary" style="margin-top:10px;"
+        onclick="location.href='index.html'">
+        Back to Login
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const email = localStorage.getItem('currentUser');
+    if (!email) {
+      location.href = "index.html";
+    } else {
+      document.getElementById('emailDisplay').textContent = email;
+    }
+  </script>
+
+</body>
+</html>

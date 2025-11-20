@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sign Up - Student Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Hero Section -->
+    <div class="card hero">
+      <h1>Create an Account</h1>
+      <p>Quick sign up — then you can register for courses.</p>
+      <hr style="margin:18px 0;">
+      <p class="small">Use a real email if you want to keep your data stored.</p>
+    </div>
+
+    <!-- Form Section -->
+    <div class="card">
+      <h3 style="margin-bottom: 15px;">Sign Up</h3>
+
+      <form id="signupForm" autocomplete="off" class="form">
+
+        <label for="name">Full Name</label>
+        <input id="name" placeholder="Enter your full name" required />
+
+        <label for="email">Email Address</label>
+        <input id="email" type="email" placeholder="Enter your email" required />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="At least 6 characters" minlength="6" required />
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button class="button" type="submit">Create Account</button>
+          <button id="gotoLogin" type="button" class="button secondary">Back to Login</button>
+        </div>
+
+        <div id="signupMsg" class="small" style="margin-top: 12px;"></div>
+
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Backend Script -->
+  <script>
+    const apiBase = "/api";
+
+    function showMsg(el, text, ok = true) {
+      el.textContent = text;
+      el.className = ok ? "small msg" : "small bad";
+    }
+
+    // Back to login
+    document.getElementById("gotoLogin").addEventListener("click", () => {
+      location.href = "index.html";
+    });
+
+    // Signup handler
+    const form = document.getElementById("signupForm");
+    const msg = document.getElementById("signupMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+
+      if (!name || !email || !password) {
+        showMsg(msg, "Please complete all fields.", false);
+        return;
+      }
+
+      if (password.length < 6) {
+        showMsg(msg, "Password must be at least 6 characters.", false);
+        return;
+      }
+
+      try {
+        const res = await fetch(apiBase + "/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMsg(msg, data.error || "Signup failed", false);
+          return;
+        }
+
+        // Success
+        localStorage.setItem("currentUser", email);
+        showMsg(msg, "Account created — redirecting...", true);
+
+        setTimeout(() => {
+          location.href = "courses.html";
+        }, 600);
+
+      } catch (err) {
+        showMsg(msg, "Network error", false);
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,285 @@
+/* ========= Global Reset ========= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+body {
+  background: #f4f6fa;
+  padding: 20px;
+  color: #333;
+}
+
+/* ========= Card Container ========= */
+.container {
+  max-width: 450px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 35px;
+  border-radius: 16px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* ========= Headings ========= */
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 600;
+  color: #2b2d42;
+}
+
+/* ========= Labels & Inputs ========= */
+label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+  font-size: 14px;
+  color: #2b2d42;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 18px;
+  border: 2px solid #e0e4eb;
+  border-radius: 10px;
+  background: #fafbff;
+  transition: 0.2s;
+  font-size: 15px;
+}
+
+input:focus {
+  border-color: #4a6cf7;
+  background: #fff;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.2);
+}
+
+/* ========= Buttons ========= */
+.button {
+  width: 100%;
+  padding: 12px;
+  background: #4a6cf7;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.button:hover {
+  background: #3e5de6;
+}
+
+.button.secondary {
+  background: #df435a;
+}
+
+.button.secondary:hover {
+  background: #ce2c44;
+}
+
+/* ========= Utility ========= */
+.small {
+  font-size: 13px;
+  margin-top: 4px;
+  color: #666;
+}
+
+.msg {
+  color: #30a24c;
+  font-weight: 600;
+}
+
+.bad {
+  color: #d93025;
+  font-weight: 600;
+}
+
+/* ========= Courses Section ========= */
+.course {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8f9fc;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  border: 1px solid #e1e5ee;
+}
+
+.course strong {
+  color: #2b2d42;
+}
+
+#coursesList,
+#myCourses {
+  margin-top: 20px;
+}
+
+/* ========= Custom Course Form ========= */
+.custom-container {
+  margin-top: 40px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+/* ========= Logout & Header ========= */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header span {
+  font-size: 16px;
+  font-weight: bold;
+  color: #3d405b;
+}
+
+.logout-btn {
+  padding: 8px 14px;
+  background: #df435a;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.logout-btn:hover {
+  background: #c1273e;
+}
+
+/* ========== DASHBOARD ========== */
+
+.sidebar {
+  width: 240px;
+  background: #1e3a8a;
+  color: white;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 20px;
+  transition: width 0.3s;
+}
+
+.sidebar.collapsed {
+  width: 70px;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-toggle {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.sidebar-menu {
+  margin-top: 25px;
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar-menu li {
+  padding: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  transition: 0.2s;
+}
+
+.sidebar-menu li:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.sidebar-menu .logout {
+  background: #dc2626;
+}
+
+.sidebar-menu .logout:hover {
+  background: #b91c1c;
+}
+
+/* MAIN CONTENT */
+.main-content {
+  margin-left: 260px;
+  padding: 30px;
+  transition: margin-left 0.3s;
+}
+
+.sidebar.collapsed + .main-content {
+  margin-left: 90px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.search {
+  padding: 10px;
+  width: 250px;
+  border-radius: 8px;
+  border: 1px solid #dbe2ef;
+}
+
+/* Stats cards */
+.stats-container {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  flex: 1;
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+.stat-card h3 {
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+
+/* Table */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.table th, .table td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table th {
+  background: #f1f5f9;
+  text-align: left;
+}
+
+.small-btn {
+  padding: 7px 14px;
+  font-size: 14px;
+}

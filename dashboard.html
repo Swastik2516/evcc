@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard - Student Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- COLLAPSIBLE SIDEBAR -->
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <h2>Student</h2>
+      <button id="toggleBtn" class="sidebar-toggle">☰</button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li onclick="goTo('dashboard')">🏠 Dashboard</li>
+      <li onclick="goTo('courses')">📘 Courses</li>
+      <li onclick="goTo('mycourses')">📚 My Courses</li>
+      <li onclick="goTo('settings')">⚙️ Settings</li>
+      <li onclick="logout()" class="logout">🚪 Logout</li>
+    </ul>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="topbar">
+      <h2 id="welcomeTitle">Welcome</h2>
+      <input class="search" placeholder="Search..." />
+    </div>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="stats-container">
+      <div class="stat-card">
+        <h3 id="regCount">0</h3>
+        <p>Registered Courses</p>
+      </div>
+
+      <div class="stat-card">
+        <h3 id="progressPercent">0%</h3>
+        <p>Enrollment Progress</p>
+      </div>
+
+      <div class="stat-card">
+        <h3 id="upcomingCount">0</h3>
+        <p>Upcoming Courses</p>
+      </div>
+    </div>
+
+    <!-- AVAILABLE COURSES TABLE -->
+    <div class="card dashboard-card">
+      <h3>Available Courses</h3>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="courseTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const apiBase = "/api";
+
+    function requireLogin() {
+      const email = localStorage.getItem("currentUser");
+      if (!email) {
+        location.href = "index.html";
+        return null;
+      }
+      return email;
+    }
+    const currentEmail = requireLogin();
+
+    // Navigation
+    function goTo(page) {
+      if (page === "courses") location.href = "courses.html";
+      if (page === "mycourses") location.href = "courses.html#mycourses";
+      if (page === "settings") alert("Settings coming soon!");
+      if (page === "dashboard") location.href = "dashboard.html";
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem("currentUser");
+      location.href = "index.html";
+    }
+
+    // Sidebar toggle
+    document.getElementById("toggleBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+
+    async function apiFetch(path, opts) {
+      const res = await fetch(apiBase + path, opts);
+      const js = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(js.error || "API error");
+      return js;
+    }
+
+    async function loadDashboard() {
+      const user = currentEmail;
+      document.getElementById("welcomeTitle").textContent = `Welcome, ${user}`;
+
+      const courses = await apiFetch("/courses");
+      const regObj = await apiFetch("/registrations/" + encodeURIComponent(currentEmail));
+      const myList = regObj.registrations || [];
+
+      // Stats
+      document.getElementById("regCount").textContent = myList.length;
+      document.getElementById("progressPercent").textContent = 
+        Math.floor((myList.length / courses.length) * 100) + "%";
+      document.getElementById("upcomingCount").textContent = 
+        Math.max(0, courses.length - myList.length);
+
+      // Table
+      const tbody = document.getElementById("courseTableBody");
+      tbody.innerHTML = "";
+      courses.forEach(c => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${c.code}</td>
+          <td>${c.name}</td>
+          <td>
+            <button class="button small-btn" onclick="registerCourse('${c.cid}')">
+              Register
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function registerCourse(id) {
+      try {
+        await apiFetch("/registrations/" + currentEmail + "/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ courseId: id })
+        });
+
+        loadDashboard();
+      } catch (err) {
+        alert("Already registered or error!");
+      }
+    }
+
+    loadDashboard();
+  </script>
+
+</body>
+</html>

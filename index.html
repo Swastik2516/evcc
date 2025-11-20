@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Login - Student Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- Hero -->
+    <div class="card hero">
+      <h1>Welcome Back</h1>
+      <p>Login to access your student dashboard.</p>
+    </div>
+
+    <!-- Login Form -->
+    <div class="card">
+      <h3 style="margin-bottom:15px;">Login</h3>
+
+      <form id="loginForm" autocomplete="off">
+
+        <label for="email">Email Address</label>
+        <input id="email" type="email" placeholder="Enter your email" required />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter password" required />
+
+        <button class="button" type="submit" style="margin-top:10px;">Login</button>
+
+        <div id="loginMsg" class="small" style="margin-top:12px;"></div>
+
+        <hr style="margin:20px 0;">
+
+        <button id="gotoSignup" type="button" class="button secondary">
+          Create New Account
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const apiBase = "/api";
+
+    document.getElementById("gotoSignup").addEventListener("click", () => {
+      location.href = "signup.html";
+    });
+
+    const form = document.getElementById("loginForm");
+    const msg = document.getElementById("loginMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        msg.textContent = "Please fill both fields.";
+        msg.className = "small bad";
+        return;
+      }
+
+      try {
+        const res = await fetch(apiBase + "/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          msg.textContent = data.error || "Login failed";
+          msg.className = "small bad";
+          return;
+        }
+
+        localStorage.setItem("currentUser", data.email);
+
+        msg.textContent = "Login successful — redirecting...";
+        msg.className = "small msg";
+
+        setTimeout(() => {
+          location.href = "dashboard.html";
+        }, 600);
+
+      } catch (err) {
+        msg.textContent = "Network error";
+        msg.className = "small bad";
+      }
+    });
+  </script>
+
+</body>
+</html>

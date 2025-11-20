@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Course Registration</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- TOP HEADER -->
+  <div class="container" style="margin-bottom: 25px;">
+    <div class="header">
+      <span><strong>Course Registration Portal</strong><br>
+        <span class="small" id="welcome"></span>
+      </span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT WRAPPER -->
+  <div class="container">
+
+    <h2>Available Courses</h2>
+    <div id="coursesList"></div>
+
+    <div class="custom-container" style="margin-top: 35px;">
+      <h3>Your Registered Courses</h3>
+      <div id="myCourses" style="margin-top: 15px;"></div>
+
+      <hr style="margin: 25px 0;">
+
+      <h3>Add a Custom Course</h3>
+
+      <form id="customForm" autocomplete="off">
+        <label>Course Code</label>
+        <input id="customCode" placeholder="e.g. MATH101" required />
+
+        <label>Course Name</label>
+        <input id="customName" placeholder="Enter course name" required />
+
+        <button class="button" type="submit" style="margin-top: 10px;">Add & Register</button>
+
+        <div id="customMsg" class="small" style="margin-top: 10px;"></div>
+      </form>
+    </div>
+
+  </div>
+
+
+  <!-- BACKEND SCRIPT -->
+  <script>
+    const apiBase = '/api';
+
+    function requireLogin() {
+      const email = localStorage.getItem('currentUser');
+      if (!email) {
+        alert('You must login first.');
+        location.href = 'index.html';
+        return null;
+      }
+      return email;
+    }
+
+    const currentEmail = requireLogin();
+    if (!currentEmail) throw new Error('No user');
+
+    async function apiFetch(path, opts) {
+      const res = await fetch(apiBase + path, opts);
+      const js = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(js.error || 'API error');
+      return js;
+    }
+
+    // show welcome name/email
+    async function getUserInfo() {
+      return {
+        name: localStorage.getItem('currentUserName') || '',
+        email: currentEmail
+      };
+    }
+    getUserInfo().then(u => {
+      document.getElementById('welcome').textContent =
+        `${u.name || currentEmail} — ${currentEmail}`;
+    });
+
+    // logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      location.href = 'index.html';
+    });
+
+    // render courses
+    async function renderCourses() {
+      try {
+        const courses = await apiFetch('/courses');
+        const regObj = await apiFetch('/registrations/' + encodeURIComponent(currentEmail));
+        const myList = regObj.registrations || [];
+
+        const out = document.getElementById('coursesList');
+        out.innerHTML = '';
+
+        courses.forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'course';
+
+          const left = document.createElement('div');
+          left.innerHTML =
+            `<strong>${c.code}</strong>
+             <div class="small">${c.name}</div>`;
+
+          const right = document.createElement('div');
+          const isRegistered = myList.includes(c.cid);
+
+          const btn = document.createElement('button');
+          btn.className = 'button';
+          btn.textContent = isRegistered ? 'Registered' : 'Register';
+          btn.disabled = isRegistered;
+
+          btn.addEventListener('click', async () => {
+            try {
+              await apiFetch(
+                '/registrations/' + encodeURIComponent(currentEmail) + '/register',
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ courseId: c.cid })
+                }
+              );
+              renderCourses();
+            } catch (err) {
+              alert('Error registering: ' + err.message);
+            }
+          });
+
+          right.appendChild(btn);
+          div.appendChild(left);
+          div.appendChild(right);
+          out.appendChild(div);
+        });
+
+        renderMyCourses();
+      } catch (err) {
+        console.error(err);
+        alert('Unable to load courses');
+      }
+    }
+
+    async function renderMyCourses() {
+      try {
+        const courses = await apiFetch('/courses');
+        const regObj = await apiFetch('/registrations/' + encodeURIComponent(currentEmail));
+        const myList = regObj.registrations || [];
+
+        const box = document.getElementById('myCourses');
+        box.innerHTML = '';
+
+        if (myList.length === 0) {
+          box.innerHTML = '<div class="small">No courses registered yet.</div>';
+          return;
+        }
+
+        myList.forEach(id => {
+          const c = courses.find(x => x.cid === id);
+
+          const div = document.createElement('div');
+          div.className = 'course';
+
+          const left = document.createElement('div');
+          left.innerHTML =
+            `<strong>${c?.code || 'CUSTOM'}</strong>
+             <div class="small">${c?.name || id}</div>`;
+
+          const right = document.createElement('div');
+          const btn = document.createElement('button');
+          btn.className = 'button secondary';
+          btn.textContent = 'Drop';
+
+          btn.addEventListener('click', async () => {
+            try {
+              await apiFetch(
+                '/registrations/' + encodeURIComponent(currentEmail) + '/drop',
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ courseId: id })
+                }
+              );
+              renderCourses();
+            } catch (err) {
+              alert('Error dropping: ' + err.message);
+            }
+          });
+
+          right.appendChild(btn);
+          div.appendChild(left);
+          div.appendChild(right);
+          box.appendChild(div);
+        });
+
+      } catch (err) {
+        console.error(err);
+        alert('Unable to load my courses');
+      }
+    }
+
+    // add custom course
+    document.getElementById('customForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const code = document.getElementById('customCode').value.trim();
+      const name = document.getElementById('customName').value.trim();
+      const msg = document.getElementById('customMsg');
+
+      msg.textContent = '';
+
+      if (!code || !name) {
+        msg.textContent = 'Please fill both fields.';
+        msg.className = 'small bad';
+        return;
+      }
+
+      try {
+        await apiFetch('/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code,
+            name,
+            userEmailToRegister: currentEmail
+          })
+        });
+
+        document.getElementById('customForm').reset();
+        msg.textContent = 'Custom course added and registered.';
+        msg.className = 'small msg';
+
+        renderCourses();
+      } catch (err) {
+        msg.textContent = 'Error adding course';
+        msg.className = 'small bad';
+      }
+    });
+
+    renderCourses();
+  </script>
+
+</body>
+</html>
